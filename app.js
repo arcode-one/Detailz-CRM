@@ -391,7 +391,7 @@ document.addEventListener('click', (ev) => {
     case 'account':
       sheet(
         'Александр',
-        `<p>Администратор студии «Detailz»</p><p class="note">Демо на 16 декабря 2026 года. Записи и оплаты сбрасываются при перезагрузке. Выбранная тема сохраняется в браузере.</p>`,
+        '<p>Администратор студии «Detailz»</p>',
         action('reload', icon('RotateCcw', 17) + 'Сбросить демо', 'btn'),
         true,
       )

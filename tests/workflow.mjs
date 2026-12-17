@@ -104,6 +104,8 @@ async function check(width) {
   await text('.count', '7')
   await click('account')
   await text('dialog', 'Сбросить демо')
+  await text('dialog', 'Администратор студии «Detailz»')
+  assert.equal(await p.locator('dialog .note').count(), 0)
   assert.equal(await p.locator('dialog a[href*="design/"]').count(), 0)
   assert.doesNotMatch(await loc('dialog').innerText(), /Дизайн-система/i)
   await click('close')
