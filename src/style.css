@@ -1,0 +1,37 @@
+@import 'tailwindcss/theme.css' layer(theme) prefix(tw);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(tw) source(none);
+@import '../design/tokens.css';
+@import '../app.css';
+@import '../calendar.css';
+@import '../choices.css';
+@source './';
+button:disabled {
+  cursor: default;
+  opacity: 0.72;
+}
+dialog::backdrop {
+  cursor: default;
+}
+@media (max-width: 520px) {
+  .bay.free b {
+    overflow-wrap: anywhere;
+  }
+  .booking .service {
+    overflow-wrap: anywhere;
+  }
+  .detail > span:first-child {
+    flex-shrink: 0;
+  }
+  .detail b {
+    text-align: right;
+  }
+}
+#err:not(:empty) {
+  overflow-wrap: anywhere;
+}
+#toast {
+  z-index: 8;
+  max-width: calc(100vw - 24px);
+  white-space: normal;
+  width: max-content;
+}

@@ -1,0 +1,30 @@
+node_modules/
+/dist/
+/build/
+/prototype-controls.js
+/test-results/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Local configuration and database files
+.local/
+.detailz/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.dump
+.npmrc
+
+# Local design sources and installed fonts
+/design/*.fig
+/design/*.ttf
+/design/Onest/
+
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

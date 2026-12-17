@@ -1,0 +1,47 @@
+{
+  "name": "detailz-crm",
+  "description": "Демо CRM для детейлинг-студии с расписанием, клиентами, услугами и учётом оплат",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --import tsx server/main.ts --dev",
+    "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build && node scripts/copy-design.mjs && node scripts/build-prototype.mjs",
+    "start": "node build/server/main.js",
+    "test": "node --import tsx --test tests/api.test.ts",
+    "test:ui": "node tests/ui.mjs && node tests/workflow.mjs && node tests/responsive.mjs && node tests/calendar.mjs && node tests/choices.mjs && node tests/midnight.mjs",
+    "docker:setup": "node scripts/docker-setup.mjs"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/static": "^11.0.0",
+    "@tanstack/react-query": "^5.108.7",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.10",
+    "lucide-react": "^1.93.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "playwright-core": "^1.66.0",
+    "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4"
+  }
+}

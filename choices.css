@@ -1,0 +1,136 @@
+.choice {
+  display: flex;
+  align-items: center;
+}
+.fieldBox input::selection {
+  color: var(--active);
+  background: var(--blue-soft);
+}
+.choice > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filter[aria-expanded='true'],
+.choice[aria-expanded='true'] {
+  border-color: var(--hover-edge);
+  background: var(--control-hover);
+  box-shadow: none;
+}
+.filter[aria-expanded='true']:focus-visible,
+.choice[aria-expanded='true']:focus-visible {
+  border-color: var(--accent);
+}
+[role='combobox'] + svg,
+[role='combobox'] > svg:last-child {
+  transition:
+    transform 0.14s,
+    color 0.14s;
+}
+[aria-expanded='true'] > svg[data-lucide='ChevronDown'],
+input[aria-expanded='true'] + svg[data-lucide='ChevronDown'] {
+  color: var(--accent);
+}
+.filter[aria-expanded='true'] > svg:last-child {
+  transform: rotate(180deg);
+}
+.fieldBox [aria-expanded='true'] > svg[data-lucide='ChevronDown'],
+.fieldBox input[aria-expanded='true'] + svg[data-lucide='ChevronDown'] {
+  transform: translateY(-50%) rotate(180deg);
+}
+.fieldBox .formattedTime {
+  color: transparent;
+}
+.formattedTime + time {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  inset: 0 auto 0 13px;
+  pointer-events: none;
+  isolation: isolate;
+}
+.formattedTime + time span {
+  padding-inline: 1px;
+}
+.choices {
+  position: fixed;
+  inset: auto;
+  z-index: 10;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font: 400 14px/1.35 var(--font);
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 10px 32px #1018301a,
+    0 2px 6px #1018300c;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: reveal-list 0.12s ease-out;
+}
+[data-theme='dark'] .choices {
+  border-color: var(--edge);
+  box-shadow:
+    0 12px 32px #0005,
+    0 2px 6px #0002;
+}
+.choices [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.choices [role='option'] + [role='option'] {
+  margin-top: 2px;
+}
+.choices [aria-selected='true'] {
+  font-weight: 500;
+  color: var(--active);
+  background: var(--blue-soft);
+}
+.choices [aria-selected='true'] svg {
+  color: var(--accent);
+}
+.choices .highlighted {
+  background: var(--hover);
+}
+.choices .highlighted[aria-selected='true'] {
+  background: var(--active-bg);
+}
+@media (hover: hover) {
+  .choice:hover {
+    border-color: var(--hover-edge);
+  }
+  .choices [role='option']:hover:not([aria-selected='true']) {
+    background: var(--hover);
+  }
+}
+@media (max-width: 520px), (pointer: coarse) {
+  .choices [role='option'] {
+    min-height: 44px;
+  }
+  .choices {
+    font-size: 15px;
+  }
+}
+@media (max-width: 520px) {
+  .formattedTime + time {
+    font-size: 16px;
+    left: 10px;
+  }
+}
+@keyframes reveal-list {
+  from {
+    opacity: 0;
+  }
+}

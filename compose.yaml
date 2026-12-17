@@ -1,0 +1,32 @@
+name: detailz
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: detailz
+      POSTGRES_USER: detailz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run docker:setup first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U detailz -d detailz"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      PGHOST: db
+      PGUSER: detailz
+      PGDATABASE: detailz
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run npm run docker:setup first}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "127.0.0.1:${DETAILZ_PORT:-4180}:4173"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  pgdata: {}

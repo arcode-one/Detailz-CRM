@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detailz · Дизайн-система</title>
+<script src="../theme.js"></script>
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="library.css">
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" data-theme-link href="../index.html"><img width="38" height="38" src="../assets/mark.svg" alt=""><b>Detailz</b></a><div class="tools end"><a class="btn" data-theme-link href="../index.html">Открыть демо</a></div></div></header>
+<main class="wrap">
+ <h1>Дизайн-система</h1>
+ <p class="lead">Неофициальный концепт CRM для студии Detailz London</p>
+ <section>
+ <h2>Структура</h2>
+ <div class="map">
+ <article><h3>Расписание</h3><p>Занятость постов, время выдачи и все визиты за день. Фильтры по посту и статусу.</p></article>
+ <article><h3>Клиенты</h3><p>Поиск по имени, телефону, машине или номеру. Из истории можно повторить запись.</p></article>
+ <article><h3>Услуги</h3><p>Название, время и цена. Нажатие на строку открывает новую запись с описанием услуги.</p></article>
+ <article><h3>Финансы</h3><p>Сумма записей за день, полученные оплаты и остаток. Нажатие на строку открывает визит.</p></article>
+ </div>
+ <div class="flow"><h3>Путь машины</h3><div id="steps"></div></div>
+ <p>Когда работа закончена, машина остаётся на посту до выдачи. Оплату можно отметить в любой момент до выдачи.</p>
+ </section>
+ <section>
+ <h2 id="paletteTitle">Палитра</h2>
+ <div class="swatches" id="colors"></div>
+ </section>
+ <section>
+ <h2>Типографика</h2>
+ <div class="fontgrid">
+ <div><h1>Расписание</h1><p>Onest · 600 · 34/44, на телефоне 26/34</p></div>
+ <div><h2>Записи на день</h2><p>Onest · 600 · 22/30, на телефоне 20/30</p></div>
+ <div><div>Полировка кузова</div><p>Onest · 400 · 15/22</p></div>
+ <div><div class="caption">Время выдачи</div><p>Onest · 500 · 13/18</p></div>
+ <div><span class="brand"><img width="38" height="38" src="../assets/mark.svg" alt=""><b>Detailz</b></span><p>Onest · 800 · 29/29, логотип</p></div>
+ <div><div id="examples"></div><p>Номер машины, мастер и статус оплаты</p></div>
+ </div>
+ </section>
+ <section>
+ <h2>Компоненты</h2>
+ <div class="demo" id="buttons"></div>
+ <div class="fields">
+ <label class="field"><span>Автомобиль</span><span class="fieldBox" data-symbol="ChevronDown"><input readonly value="BMW M4"></span></label>
+ <label class="field focus"><span>Начало</span><span class="fieldBox" data-symbol="Clock3"><input readonly value="09:00"></span></label>
+ <label class="field invalid"><span>Окончание</span><span class="fieldBox" data-symbol="Clock3"><input readonly value="15:00"></span><small>Пост занят с 14:00 до 15:00</small></label>
+ </div>
+ <p>Сумма и время окончания заполняются по прайсу. Администратор может изменить оба значения. Если время поста или мастера занято, форма сохраняет ввод и показывает занятый интервал.</p>
+ </section>
+ <section>
+ <h2>Иконки Lucide</h2>
+ <div id="icons"></div>
+ </section>
+ <section>
+ <h2>Сетка и размеры</h2>
+ <div class="map">
+ <article><h3>Рабочий стол</h3><p>Макет 1440 пикселей, контент до 1280. Когда все посты свободны, высота карточек 96. Панель записи 504.</p></article>
+ <article><h3>Телефон</h3><p>Макет 390 пикселей. Поля 16, между постами 8. Высота свободного ряда 90, строки прайса 72.</p></article>
+ <article><h3>Интервалы</h3><p>Базовый шаг 4. Внутри группы 8 или 12, между блоками 16, 24 или 32.</p></article>
+ <article><h3>Форма</h3><p>Высота кнопки 44, поля 46. Скругление кнопок 12, панелей 20. Иконки Lucide с линией 1,8.</p></article>
+ </div>
+ </section>
+ <section><h2 id="screenTitle">Макеты</h2><div class="links" id="screens"></div></section>
+</main>
+<script src="../assets/icons.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const tokens=getComputedStyle(document.documentElement)
+const groups=[['canvas','Фон'],['paper','Панели'],['ink','Текст'],['sub','Подписи'],['line','Линии'],['blue','Действие'],['blue-hover','Наведение'],['blue-soft','Выбор'],['active','В работе'],['ready','Готово'],['wait','Ожидает'],['danger','Ошибка']]
+document.querySelector('.tools').insertAdjacentHTML('afterbegin',themeButton())
+const svg=name=>icon(name,18)
+document.querySelectorAll('[data-symbol]').forEach(el=>el.insertAdjacentHTML('beforeend',svg(el.dataset.symbol)))
+$('icons').innerHTML=Object.keys(lucidePaths).map(name=>'<div>'+icon(name,22)+'<span>'+name+'</span></div>').join('')
+$('steps').innerHTML=['Ожидает','В работе','Готово','Выдано'].map((s,i)=>'<span class="badge s'+i+'">'+(i===3?icon('CheckCheck',14):icon('Circle',8,true))+s+'</span>').join(svg('ArrowRight'))
+$('examples').innerHTML='<span class="plate">М 004 АА<small>196</small></span><span class="master">Артём</span><span class="badge s2">Оплачено</span>'
+$('buttons').innerHTML='<span class="btn primary">'+svg('Plus')+'Новая запись</span><span class="btn primary hovered">Наведение</span><span class="btn">'+svg('Pencil')+'Изменить</span><span class="btn paid">'+svg('CircleCheck')+'Оплачено</span><span class="btn disabled">Недоступно</span>'
+function renderTheme(){
+ const dark=document.documentElement.dataset.theme==='dark'
+ const folder=dark?'../screens/dark/':'../screens/'
+ $('paletteTitle').textContent=dark?'Палитра тёмной темы':'Палитра светлой темы'
+ $('screenTitle').textContent=dark?'Макеты в тёмной теме':'Макеты в светлой теме'
+ $('colors').innerHTML=groups.map(([k,label])=>'<div><div class="paint" style="background:var(--'+k+')"></div><b>'+label+'</b><p>'+tokens.getPropertyValue('--'+k).trim().toUpperCase()+'</p></div>').join('')
+ $('screens').innerHTML=[['schedule','Расписание'],['new','Новая запись'],['visit','Карточка записи'],['clients','Клиенты'],['services','Услуги'],['finance','Финансы'],['empty','Свободные посты']].map(([file,label])=>'<div><b>'+label+'</b><a href="'+folder+file+'-1440.png">Компьютер</a><a href="'+folder+file+'-390.png">Телефон</a></div>').join('')
+}
+document.addEventListener('themechange',renderTheme)
+renderTheme()
+</script>
+</body></html>
