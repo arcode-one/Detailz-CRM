@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, useLocation, useNavigate } from 'react-router'
+import { BrowserRouter, HashRouter, useLocation, useNavigate } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { byTime, dateLabel, localDay, maxDay, minDay, shiftDay } from '../shared/model'
 import { useVisits } from './api'
@@ -17,7 +17,16 @@ const tabs = [
   { path: '/services', title: 'Услуги', icon: 'Sparkles' },
   { path: '/finance', title: 'Финансы', icon: 'Wallet' },
 ] as const
-const cache = new QueryClient()
+const pages = import.meta.env.MODE === 'pages'
+const Router = pages ? HashRouter : BrowserRouter
+const cache = new QueryClient({
+  defaultOptions: pages ? { queries: { networkMode: 'always' }, mutations: { networkMode: 'always' } } : {},
+})
+if (pages) {
+  window.addEventListener('storage', (event) => {
+    if (!event.key || event.key === 'detailz.demo.v1') void cache.invalidateQueries({ queryKey: ['visits'] })
+  })
+}
 const atDay = (path: string, day: string) => (day === localDay() ? path : path + '?date=' + day)
 function App() {
   const navigate = useNavigate()
@@ -146,7 +155,7 @@ function App() {
             className="note tw:mb-5 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3"
             role="alert"
           >
-            Связь прервана. На экране последние загруженные данные.
+            {pages ? query.error.message : 'Связь прервана. На экране последние загруженные данные.'}
             <button className="btn" onClick={() => query.refetch()}>
               Обновить
             </button>
@@ -216,8 +225,8 @@ function App() {
 }
 createRoot(document.getElementById('app')!).render(
   <QueryClientProvider client={cache}>
-    <BrowserRouter>
+    <Router>
       <App />
-    </BrowserRouter>
+    </Router>
   </QueryClientProvider>,
 )

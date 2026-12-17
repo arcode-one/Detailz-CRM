@@ -9,9 +9,11 @@
   },
   "scripts": {
     "dev": "node --import tsx server/main.ts --dev",
+    "build:pages": "tsc --noEmit && vite build --mode pages --base ./ --outDir dist-pages && node scripts/copy-design.mjs dist-pages",
     "build": "tsc --noEmit && tsc -p tsconfig.server.json && vite build && node scripts/copy-design.mjs && node scripts/build-prototype.mjs",
     "start": "node build/server/main.js",
     "test": "node --import tsx --test tests/api.test.ts",
+    "test:pages": "npm run build:pages && node tests/pages.mjs",
     "test:ui": "node tests/ui.mjs && node tests/workflow.mjs && node tests/responsive.mjs && node tests/calendar.mjs && node tests/choices.mjs && node tests/midnight.mjs",
     "docker:setup": "node scripts/docker-setup.mjs"
   },

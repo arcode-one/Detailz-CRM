@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { localDay, type Visit, type Command } from '../shared/model'
 const key = ['visits'] as const
+const pages = import.meta.env.MODE === 'pages'
 type ScheduleData = { today: string; rows: Visit[] }
 function refreshInterval() {
   const now = new Date()
@@ -34,7 +35,10 @@ export function useVisits() {
     // Меняем дату и список вместе, чтобы в полночь не показывать пустой экран.
     queryFn: async ({ signal }): Promise<ScheduleData> => {
       const today = localDay()
-      return { today, rows: await request('visits?today=' + today, { signal }) }
+      const rows = pages
+        ? await (await import('./browser-store')).browserVisits(today)
+        : await request('visits?today=' + today, { signal })
+      return { today, rows }
     },
     retry: 1,
     refetchInterval: refreshInterval,
@@ -44,12 +48,14 @@ export function useVisits() {
 export function useChange() {
   const cache = useQueryClient()
   return useMutation({
-    mutationFn: (cmd: Command) =>
-      request('commands', {
+    mutationFn: async (cmd: Command) => {
+      if (pages) return (await import('./browser-store')).browserVisits(localDay(), cmd)
+      return request('commands', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(cmd),
-      }),
+      })
+    },
     onSuccess: async (rows) => {
       await cache.cancelQueries({ queryKey: key })
       const today = cache.getQueryData<ScheduleData>(key)?.today ?? localDay()
@@ -57,7 +63,7 @@ export function useChange() {
       if (today !== localDay()) await cache.invalidateQueries({ queryKey: key })
     },
     onError: (err) => {
-      if (err instanceof ServerError && err.status === 409) void cache.invalidateQueries({ queryKey: key })
+      if ('status' in err && err.status === 409) void cache.invalidateQueries({ queryKey: key })
     },
   })
 }

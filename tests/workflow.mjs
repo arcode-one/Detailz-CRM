@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 const base = process.env.APP_URL || 'http://127.0.0.1:4173'
+const pages = process.env.TEST_PAGES === '1'
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true })
 const errors = []
 async function check(width) {
@@ -13,6 +14,10 @@ async function check(width) {
   p.setDefaultTimeout(4500)
   await p.clock.setFixedTime(new Date('2026-12-16T12:15:00+05:00'))
   p.on('pageerror', (e) => errors.push(String(e)))
+  if (pages)
+    p.on('request', (req) => {
+      if (new URL(req.url()).pathname.includes('/api/')) errors.push(req.url())
+    })
   const loc = (s) => p.locator(s).first()
   const click = (a) => loc('[data-action="' + a + '"]').click()
   const fill = (k, v) => loc('[name="' + k + '"]').fill(v)
@@ -20,11 +25,16 @@ async function check(width) {
     await p.locator(s).filter({ hasText: pattern }).first().waitFor({ state: 'visible' })
   }
   const send = async (fn, status = 200) => {
+    if (pages) {
+      await fn()
+      if (status === 200) await p.locator('dialog').waitFor({ state: 'hidden' })
+      else await loc('#err:not(:empty)').waitFor()
+      return
+    }
     const response = p.waitForResponse((r) => r.url().endsWith('/api/commands'))
     await fn()
     assert.equal((await response).status(), status)
     if (status === 200) await p.locator('dialog').waitFor({ state: 'hidden' })
-    return (await response).json()
   }
   const submit = () => loc('button[form]').click()
   await p.goto(base)
@@ -39,8 +49,10 @@ async function check(width) {
   await text('#err', /занят/)
   await fill('start', '15:00')
   assert.equal(await loc('[name="end"]').inputValue(), '16:30')
-  const id = (await send(submit)).at(-1).id
+  await send(submit)
   await text('.count', '7')
+  const created = p.locator('.row.booking').filter({ hasText: 'Е 211 АС' }).first()
+  const id = Number((await created.getAttribute('data-action')).split(':')[1])
   await click('view:' + id)
   await click('edit:' + id)
   await fill('price', '7800')
@@ -109,7 +121,7 @@ async function check(width) {
   assert.equal(await p.locator('dialog a[href*="design/"]').count(), 0)
   assert.doesNotMatch(await loc('dialog').innerText(), /Дизайн-система/i)
   await click('close')
-  await p.goto(base + '/design/index.html')
+  await p.goto(base.replace(/\/$/, '') + '/design/index.html')
   assert.equal(await p.locator('#screens a').count(), 14)
   assert.equal(await p.evaluate(() => document.body.scrollWidth), width)
   await loc('.tools a').click()

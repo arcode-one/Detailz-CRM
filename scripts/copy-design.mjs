@@ -1,4 +1,5 @@
 import { cpSync } from 'node:fs'
+const output = process.argv[2] === 'dist-pages' ? 'dist-pages' : 'dist'
 for (const file of [
   'app.css',
   'theme.js',
@@ -8,5 +9,5 @@ for (const file of [
   'screens',
   'assets',
 ]) {
-  cpSync(file, 'dist/' + file, { recursive: true })
+  cpSync(file, output + '/' + file, { recursive: true })
 }

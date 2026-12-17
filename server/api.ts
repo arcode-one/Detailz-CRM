@@ -3,7 +3,8 @@ import cookie from '@fastify/cookie'
 import { randomBytes, createHash } from 'node:crypto'
 import { lt, sql } from 'drizzle-orm'
 import type { Database } from './database.js'
-import { commandSchema, daySchema, Problem, run, fillSchedule, loadDay } from './commands.js'
+import { commandSchema, daySchema, Problem } from '../shared/rules.js'
+import { run, fillSchedule, loadDay } from './commands.js'
 import { guests } from './schema.js'
 
 const lifetime = 30 * 24 * 3600
