@@ -16,6 +16,7 @@ try {
   try {
     const ctx = await browser.newContext({ timezoneId: 'Asia/Yekaterinburg' })
     ctx.setDefaultTimeout(5000)
+    await ctx.addInitScript(() => Object.defineProperty(crypto, 'randomUUID', { value: undefined }))
     await ctx.clock.install({ time: new Date('2026-12-16T23:59:35+05:00') })
     const page = await ctx.newPage()
     const other = await ctx.newPage()

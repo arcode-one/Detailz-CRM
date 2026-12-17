@@ -13,24 +13,34 @@ interface Schedule {
   rows: Entry[]
 }
 
+// randomUUID доступен только в защищённом контексте. Для HTTP используем те же 122 случайных бита.
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID()
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, (n) => n.toString(16).padStart(2, '0')).join('')
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
+}
+
 function fresh(): Schedule {
-  return { seed: crypto.randomUUID(), expires: Date.now() + lifetime, lastDay: '', through: null, rows: [] }
+  return { seed: uuid(), expires: Date.now() + lifetime, lastDay: '', through: null, rows: [] }
 }
 
 function fill(state: Schedule, today: string) {
   const rows = state.rows
   const samples = demoWindow(today, state.seed, rows, state.through, visitLimit - rows.length)
   for (const v of samples) {
-    rows.push({ ...v, id: rows.length + 1, autoDemo: true, version: crypto.randomUUID() })
+    rows.push({ ...v, id: rows.length + 1, autoDemo: true, version: uuid() })
   }
   for (const v of rows) {
     if (v.autoDemo && v.date < today && v.status !== 3) {
-      Object.assign(v, { status: 3, paid: true, version: crypto.randomUUID() })
+      Object.assign(v, { status: 3, paid: true, version: uuid() })
     }
   }
   const arrivals = rows.filter((v) => v.date === today).sort(byTime)
   for (const change of arrivalChanges(arrivals)) {
-    Object.assign(rows[change.id - 1], change, { version: crypto.randomUUID() })
+    Object.assign(rows[change.id - 1], change, { version: uuid() })
   }
   state.lastDay = today
   state.through = throughDay(today)
@@ -42,14 +52,14 @@ function update(rows: Entry[], command: Exclude<Command, { kind: 'reset' }>) {
     rows.push({
       ...command.values,
       id: rows.length + 1,
-      version: crypto.randomUUID(),
+      version: uuid(),
       status: 0,
       paid: false,
       autoDemo: false,
     })
   } else {
     const change = visitChange(command, rows)
-    Object.assign(rows[command.id - 1], change, { autoDemo: false, version: crypto.randomUUID() })
+    Object.assign(rows[command.id - 1], change, { autoDemo: false, version: uuid() })
   }
 }
 
